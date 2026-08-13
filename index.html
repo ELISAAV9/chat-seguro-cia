@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Chat Seguro</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .chat-container {
+            width: 95%;
+            max-width: 850px;
+            height: 90vh;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* -------------------------------------------------
+           ENCABEZADO
+        ------------------------------------------------- */
+
+        .header {
+            background: #1f2937;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        /* -------------------------------------------------
+           ÁREA DE MENSAJES
+        ------------------------------------------------- */
+
+        #messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8fafc;
+        }
+
+        .message {
+            max-width: 75%;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            background: white;
+            border: 1px solid #dbe2ea;
+        }
+
+        .message.mine {
+            margin-left: auto;
+            background: #e0f2fe;
+        }
+
+        .message-header {
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .message-text {
+            font-size: 16px;
+            margin-bottom: 8px;
+            word-wrap: break-word;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #6b7280;
+            margin-bottom: 5px;
+        }
+
+        .verified {
+            color: #166534;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .not-verified {
+            color: #92400e;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        /* -------------------------------------------------
+           FORMULARIO
+        ------------------------------------------------- */
+
+        .form-container {
+            padding: 20px;
+            border-top: 1px solid #dbe2ea;
+            background: white;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #374151;
+        }
+
+        select,
+        input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        #status {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 13px;
+            min-height: 18px;
+        }
+
+        .error {
+            color: #dc2626;
+        }
+
+        .success {
+            color: #166534;
+        }
+
+        /* -------------------------------------------------
+           RESPONSIVE
+        ------------------------------------------------- */
+
+        @media (max-width: 600px) {
+
+            .chat-container {
+                width: 100%;
+                height: 100vh;
+                border-radius: 0;
+            }
+
+            .form-row {
+                flex-direction: column;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+    <div class="chat-container">
+
+        <!-- ================================================
+             ENCABEZADO
+        ================================================= -->
+
+        <div class="header">
+
+            <h1>🔐 Chat Seguro</h1>
+
+            <p>
+                Mensajes cifrados, firmados y verificados
+            </p>
+
+        </div>
+
+
+        <!-- ================================================
+             MENSAJES
+        ================================================= -->
+
+        <div id="messages">
+
+            <p style="text-align:center; color:#64748b;">
+                Cargando mensajes...
+            </p>
+
+        </div>
+
+
+        <!-- ================================================
+             FORMULARIO
+        ================================================= -->
+
+        <div class="form-container">
+
+            <div class="form-row">
+
+                <div class="form-group">
+
+                    <label for="sender">
+                        Remitente
+                    </label>
+
+                    <select id="sender">
+
+                        <option value="Juan">
+                            Juan
+                        </option>
+
+                        <option value="Elisa">
+                            Elisa
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="receiver">
+                        Destinatario
+                    </label>
+
+                    <select id="receiver">
+
+                        <option value="Elisa">
+                            Elisa
+                        </option>
+
+                        <option value="Juan">
+                            Juan
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="message">
+                    Mensaje
+                </label>
+
+                <input
+                    type="text"
+                    id="message"
+                    placeholder="Escribe tu mensaje..."
+                    autocomplete="off"
+                >
+
+            </div>
+
+
+            <br>
+
+            <button id="sendButton" onclick="sendMessage()">
+                Enviar mensaje
+            </button>
+
+
+            <div id="status"></div>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        // =====================================================
+        // CARGAR MENSAJES
+        // =====================================================
+
+        async function loadMessages() {
+
+    const messagesContainer =
+        document.getElementById("messages");
+
+    try {
+
+        // =====================================================
+        // 1. CONSULTAR LOS MENSAJES DESDE FASTAPI
+        // =====================================================
+
+        const response =
+            await fetch("/chat/messages");
+
+        if (!response.ok) {
+            throw new Error(
+                "No se pudieron cargar los mensajes"
+            );
+        }
+
+        const data =
+            await response.json();
+
+        messagesContainer.innerHTML = "";
+
+
+        if (data.messages.length === 0) {
+
+            messagesContainer.innerHTML = `
+                <p style="text-align:center; color:#64748b;">
+                    No hay mensajes todavía.
+                </p>
+            `;
+
+            return;
+        }
+
+
+        // =====================================================
+        // 2. MOSTRAR LOS MENSAJES COMO "NO VERIFICADO"
+        // =====================================================
+
+        data.messages.forEach(message => {
+
+            const div =
+                document.createElement("div");
+
+            div.className = "message";
+
+
+            const currentSender =
+                document.getElementById("sender").value;
+
+            if (message.sender === currentSender) {
+                div.classList.add("mine");
+            }
+
+
+            /*
+             * IMPORTANTE:
+             *
+             * El mensaje aparece inicialmente como:
+             *
+             * "No verificado"
+             *
+             * Después llamaremos a /integrity/verify.
+             */
+
+            div.innerHTML = `
+
+                <div class="message-header">
+                    ${escapeHTML(message.sender)}
+                    →
+                    ${escapeHTML(message.receiver)}
+                </div>
+
+                <div class="message-text">
+                    ${escapeHTML(message.message)}
+                </div>
+
+                <div class="message-time">
+                    ${formatDate(message.timestamp)}
+                </div>
+
+                <div
+                    id="verification-${message.id}"
+                    class="not-verified"
+                >
+                    ⚠ No verificado
+                </div>
+
+            `;
+
+
+            messagesContainer.appendChild(div);
+
+
+            // =================================================
+            // 3. VERIFICAR EL MENSAJE
+            // =================================================
+
+            verifyMessage(message);
+
+        });
+
+
+        // =====================================================
+        // 4. DESPLAZAR HACIA EL ÚLTIMO MENSAJE
+        // =====================================================
+
+        messagesContainer.scrollTop =
+            messagesContainer.scrollHeight;
+
+    }
+
+    catch (error) {
+
+        messagesContainer.innerHTML = `
+            <p style="text-align:center; color:#dc2626;">
+                Error al cargar los mensajes.
+            </p>
+        `;
+
+        console.error(error);
+    }
+}
+
+// =============================================================
+// VERIFICAR LA INTEGRIDAD DE UN MENSAJE
+// =============================================================
+
+async function verifyMessage(message) {
+
+    const verificationElement =
+        document.getElementById(
+            `verification-${message.id}`
+        );
+
+    try {
+
+        /*
+         * Aquí cumplimos el requisito de la práctica:
+         *
+         * El cliente llama mediante HTTP a:
+         *
+         * POST /integrity/verify
+         *
+         * enviando:
+         *
+         * mensaje + firma
+         */
+
+        const response =
+            await fetch("/integrity/verify", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type":
+                        "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    message: message.message,
+
+                    signature: message.signature
+
+                })
+
+            });
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "No se pudo verificar el mensaje"
+            );
+
+        }
+
+
+        const result =
+            await response.json();
+
+
+        // =====================================================
+        // CAMBIAR EL ESTADO DE VERIFICACIÓN
+        // =====================================================
+
+        if (result.valid === true) {
+
+            verificationElement.className =
+                "verified";
+
+            verificationElement.textContent =
+                "✓ Mensaje verificado";
+
+        } else {
+
+            verificationElement.className =
+                "not-verified";
+
+            verificationElement.textContent =
+                "⚠ No verificado";
+
+        }
+
+    }
+
+    catch (error) {
+
+        verificationElement.className =
+            "not-verified";
+
+        verificationElement.textContent =
+            "⚠ No verificado";
+
+        console.error(
+            "Error verificando mensaje:",
+            error
+        );
+
+    }
+}
+
+
+        // =====================================================
+        // ENVIAR MENSAJE
+        // =====================================================
+
+        async function sendMessage() {
+
+            const sender =
+                document.getElementById("sender").value;
+
+            const receiver =
+                document.getElementById("receiver").value;
+
+            const messageInput =
+                document.getElementById("message");
+
+            const message =
+                messageInput.value.trim();
+
+            const button =
+                document.getElementById("sendButton");
+
+            const status =
+                document.getElementById("status");
+
+
+            // No permitir mensajes vacíos
+
+            if (message === "") {
+
+                status.textContent =
+                    "Escribe un mensaje.";
+
+                status.className = "error";
+
+                return;
+
+            }
+
+
+            // Desactivar botón mientras se envía
+
+            button.disabled = true;
+
+            button.textContent = "Enviando...";
+
+
+            try {
+
+                /*
+                 * IMPORTANTE:
+                 *
+                 * El navegador manda el texto a FastAPI.
+                 *
+                 * FastAPI se encarga de:
+                 *
+                 * 1. Cifrar
+                 * 2. Firmar
+                 * 3. Guardar en SQLite
+                 */
+
+                const response =
+                    await fetch("/chat/send", {
+
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body: JSON.stringify({
+
+                            sender: sender,
+
+                            receiver: receiver,
+
+                            message: message
+
+                        })
+
+                    });
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "No se pudo enviar el mensaje"
+                    );
+
+                }
+
+
+                // Limpiar el campo
+
+                messageInput.value = "";
+
+
+                status.textContent =
+                    "Mensaje enviado correctamente.";
+
+                status.className = "success";
+
+
+                // Volver a consultar la BD
+
+                await loadMessages();
+
+            }
+
+            catch (error) {
+
+                status.textContent =
+                    "Error al enviar el mensaje.";
+
+                status.className = "error";
+
+                console.error(error);
+
+            }
+
+            finally {
+
+                button.disabled = false;
+
+                button.textContent =
+                    "Enviar mensaje";
+
+            }
+
+        }
+
+
+        // =====================================================
+        // UTILIDADES
+        // =====================================================
+
+        function formatDate(timestamp) {
+
+            const date =
+                new Date(timestamp);
+
+            return date.toLocaleString("es-MX");
+
+        }
+
+
+        /*
+         * Evita insertar HTML directamente proveniente
+         * de un mensaje escrito por un usuario.
+         */
+
+        function escapeHTML(text) {
+
+            const div =
+                document.createElement("div");
+
+            div.textContent = text;
+
+            return div.innerHTML;
+
+        }
+
+
+        // =====================================================
+        // CARGAR MENSAJES AL ABRIR LA PÁGINA
+        // =====================================================
+
+        loadMessages();
+
+
+        // =====================================================
+        // ACTUALIZAR MENSAJES CADA 3 SEGUNDOS
+        // =====================================================
+
+        setInterval(
+            loadMessages,
+            3000
+        );
+
+
+        // =====================================================
+        // ENVIAR CON ENTER
+        // =====================================================
+
+        document
+            .getElementById("message")
+            .addEventListener(
+                "keydown",
+                function(event) {
+
+                    if (event.key === "Enter") {
+
+                        sendMessage();
+
+                    }
+
+                }
+            );
+
+    </script>
+
+</body>
+
+</html>
